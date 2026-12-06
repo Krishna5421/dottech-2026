@@ -154,9 +154,6 @@ const UniversalStorage = {
 // Application-wide configuration constants
 // ============================================================================
 
-// Admin password hash (SHA-256) - prevents unauthorized access to admin panel
-const ADMIN_PASSWORD_HASH = "929ba795df547ffa83fced5f9cdbb0381c1b841db6826cebf806e5bf620bd39a";
-
 // In-memory cache of all departments for quick access
 const departments = {};
 
@@ -391,32 +388,25 @@ function closeAdminLogin() {
  * Verify admin password using SHA-256 hash comparison
  * Opens admin panel if password is correct
  */
-function verifyAdmin() {
-    const password = document.getElementById('adminPassword').value;
+async function verifyAdmin() {
+    const passwordInput = document.getElementById('adminPassword');
+    const password = passwordInput.value;
+    passwordInput.value = '';
 
-    // Hash the entered password using Web Crypto API
-    crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
-        .then(hashBuffer => {
-            // Convert hash buffer to hex string
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            
-            // Compare with stored hash
-            if (hashHex === ADMIN_PASSWORD_HASH) {
-                closeAdminLogin();
-                document.getElementById('adminPanel').classList.add('active');
-                loadAllDepartments();
-            } else {
-                alert('❌ ACCESS DENIED: INVALID CREDENTIALS');
-                document.getElementById('adminPassword').value = '';
-            }
-        })
-        .catch(error => {
-            console.error('Authentication error:', error);
-            alert('❌ AUTHENTICATION ERROR');
+    try {
+        const response = await fetch('/api/admin-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
         });
+        if (!response.ok) throw new Error('Invalid credentials or server configuration');
+        closeAdminLogin();
+        document.getElementById('adminPanel').classList.add('active');
+        await loadAllDepartments();
+    } catch (error) {
+        alert('ACCESS DENIED: ' + error.message);
+    }
 }
-
 /**
  * Close the admin panel
  */
