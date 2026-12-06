@@ -1,82 +1,88 @@
-# DOTTECH 2026 - Digital Invitation System
+# DOTTECH 2026 - Digital Invitations
 
-A cyberpunk-themed digital invitation website for the DOTTECH 2026 tech fest. Features a fully responsive design with animated backgrounds, department-specific invitations, QR code generation, Firebase cloud storage, and a password-protected admin panel for managing event details.
+<p align="center">
+  <img src="images/readme-banner.svg" alt="Animated DOTTECH 2026 neon banner" width="100%">
+</p>
 
-## Features
+<p align="center">
+  A cyberpunk-style invitation site for DOTTECH 2026, with department-specific pages, QR sharing, and an admin editor.
+</p>
 
-* Cyberpunk design with neon colors and immersive animations
-* Responsive design for all devices (mobile, tablet, desktop)
-* Firebase Realtime Database for cloud storage and sync
-* Admin panel to create and manage department invitations
-* QR code generator for easy sharing
-* Department-specific invitation URLs
-* Public and private invitation options
-* Matrix rain and particle effects
-* Smooth parallax scrolling
-* Performance optimized for low-end devices
-* Export/import data backup
+<p align="center">
+  <a href="https://dottech-invitation.vercel.app">Open the live site</a>
+</p>
 
-## Live Demo
+## What it does
 
-Visit: `https://dottech-invitation.vercel.app`
+- Shows a public invitation or a department-specific invitation.
+- Lets visitors open event descriptions and scan department or public QR codes.
+- Provides an admin panel to create, edit, and delete invitations.
+- Stores invitation data in Firebase Realtime Database.
+- Supports JSON backup export and import.
+- Uses animated canvas and CSS effects, with reduced background effects on smaller or lower-powered devices.
 
-Admin Access: Add `?secret=admin` to URL or press `Ctrl+Shift+A`
+## Tech
 
-## Technology Used
+HTML, CSS, browser JavaScript, Firebase Realtime Database, QRCode.js, Vercel serverless functions, and Node.js `crypto` for server-side password verification.
 
-* HTML5
-* CSS3
-* JavaScript (ES6+)
-* Firebase Realtime Database
-* QRCode.js
-* Web Crypto API (SHA-256)
-* Canvas API (animations)
+## Admin access
 
-## Setup
+Open the login by visiting the site with `?secret=admin` or pressing **Ctrl+Shift+A**, then enter the admin password.
 
-1. Create Firebase project and enable Realtime Database
-2. Add Firebase config to `api/firebase-config.js`
-3. Upload files to GitHub
-4. Deploy on Vercel
-5. Access admin panel to create invitations
-6. Generate QR codes for departments
-7. Share with students
+The password itself is not stored in the code. The login API at `api/admin-login.js` hashes the submitted password and compares it with the server environment variable `ADMIN_PASSWORD_HASH`. Set this variable in Vercel as a **Secret**. Its value must be the lowercase, 64-character SHA-256 hash of your password. Use a strong, unique password and do not commit the hash or password to the repository.
 
-## Files
+To calculate the hash in PowerShell without displaying the password while typing:
 
-* `index.html` - Main structure
-* `script.js` - Functionality, Firebase integration, and logic
-* `style.css` - Styling, animations, and responsive design
-* `api/firebase-config.js` - Firebase configuration endpoint
+```powershell
+$secure = Read-Host "Enter new admin password" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+try {
+  $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+  $sha = [Security.Cryptography.SHA256]::Create()
+  $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($plain))).Replace("-", "").ToLowerInvariant()
+  Write-Output $hash
+} finally {
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+}
+```
 
-## Admin Features
+Add the resulting hash in **Vercel > Project > Settings > Environment Variables** with key `ADMIN_PASSWORD_HASH`, select the deployment environments you use, save, and redeploy. Sign in with the password you entered at the PowerShell prompt, not the hash.
 
-* Create/edit/delete department invitations
-* Create/edit public invitation
-* Generate separate QR codes (public and department-specific)
-* Customize event details (date, time, venue, message, highlights)
-* Export/import data backup (JSON)
-* Real-time cloud sync across all devices
+## Firebase and deployment setup
 
-## Usage
+1. Create or select a Firebase project and enable Realtime Database.
+2. In Vercel, configure the Firebase web app values as environment variables:
+   - `VITE_FIREBASE_API_KEY`
+   - `VITE_FIREBASE_AUTH_DOMAIN`
+   - `VITE_FIREBASE_DATABASE_URL`
+   - `VITE_FIREBASE_PROJECT_ID`
+   - `VITE_FIREBASE_STORAGE_BUCKET`
+   - `VITE_FIREBASE_MESSAGING_SENDER_ID`
+   - `VITE_FIREBASE_APP_ID`
+3. Set `ADMIN_PASSWORD_HASH` as described above. The Firebase config endpoint is `api/config.js`; it reads the Firebase variables and exposes the web config needed by the browser.
+4. Deploy the repository to Vercel. After changing environment variables, redeploy for the changes to take effect.
+5. Open the deployed site and check that invitations load and admin login works.
 
-### For Students
-* Scan QR code or visit invitation link
-* View personalized department invitation
-* Click event boxes to expand descriptions
+## Invitation links
 
-### For Admins
-* Access with `Ctrl+Shift+A` or `?secret=admin`
-* Create departments (BSc CS/IT, BMS, BBA, custom)
-* Edit public invitation
-* Generate and download QR codes
-* Backup/restore data
+- Public invitation: `https://dottech-invitation.vercel.app/`
+- Department invitation: `https://dottech-invitation.vercel.app/?dept=CSE` (replace `CSE` with the department ID)
+- Admin login prompt: `https://dottech-invitation.vercel.app/?secret=admin`
 
-## Performance
+The admin panel can also generate QR codes for public and department invitation links.
 
-* Auto-disables heavy animations on low-end devices
-* GPU-accelerated rendering
-* 60fps on modern devices
-* Mobile-optimized with reduced effects
+## Project files
 
-Made for DOTTECH 2026 College Tech Fest
+| File | Purpose |
+| --- | --- |
+| `index.html` | Page structure and CDN scripts |
+| `style.css` | Layout, responsive styles, and visual effects |
+| `script.js` | Invitation display, Firebase data access, admin UI, QR codes, and backups |
+| `api/config.js` | Returns Firebase web configuration from Vercel environment variables |
+| `api/admin-login.js` | Verifies the admin password hash on the server |
+| `images/` | Project logos and README banner |
+| `vercel.json` | Deployment response headers |
+
+---
+
+<p align="center"><strong>DOTTECH 2026 - Made for the next wave of ideas.</strong></p>
